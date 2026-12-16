@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문서 검색</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>window.__LDS_BASE_URL = location.href;</script>
+<script src="assets/runtime.js"></script>
+<script src="data/manifest.js"></script>
+<script src="data/docs.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand">문서 검색</div>
+  <form class="searchbar" id="searchForm" autocomplete="off">
+    <input id="q" type="search" placeholder="무엇을 찾나요? 단어도, 문장으로 물어봐도 됩니다" autofocus>
+    <div class="modes" role="radiogroup" aria-label="검색 방식">
+      <label><input type="radio" name="mode" value="hybrid" checked><span>섞어서</span></label>
+      <label><input type="radio" name="mode" value="keyword"><span>키워드</span></label>
+      <label><input type="radio" name="mode" value="semantic"><span>의미</span></label>
+    </div>
+  </form>
+  <div class="tools">
+    <select id="modelSel" aria-label="AI 모델"></select>
+    <button id="modelBtn" type="button">AI 검색 켜기</button>
+    <label class="filebtn">파일 추가<input id="fileIn" type="file" multiple accept=".md,.markdown,.txt" hidden></label>
+    <button id="perfBtn" type="button" class="ghost">측정값</button>
+  </div>
+</header>
+<div class="status" id="status">키워드 검색 준비 중…</div>
+<main class="layout">
+  <nav class="tree" id="tree" aria-label="문서 목록"></nav>
+  <section class="results" id="results" aria-live="polite"></section>
+  <article class="reader" id="reader"><div class="empty">검색 결과나 왼쪽 목록에서 문서를 고르세요.</div></article>
+</main>
+<dialog id="perf"><pre id="perfText"></pre><form method="dialog"><button>닫기</button></form></dialog>
+<script src="assets/app.js"></script>
+</body>
+</html>

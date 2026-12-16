@@ -1,0 +1,20 @@
+{
+  "name": "local-doc-search",
+  "version": "0.0.1",
+  "description": "Serverless, install-free document search that runs from file:// in the browser",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node scripts/build.mjs",
+    "bench": "node tools/bench.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "esbuild": "^0.28.2",
+    "minisearch": "^7.2.0",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

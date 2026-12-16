@@ -1,0 +1,21 @@
+{
+  "title": "My Docs",
+  "placeholder": "무엇을 찾나요? 단어도, 문장으로 물어봐도 됩니다",
+  "synonyms": [
+    [
+      "타임아웃",
+      "timeout",
+      "제한시간"
+    ],
+    [
+      "설치",
+      "install",
+      "installation"
+    ]
+  ],
+  "benchQueries": [
+    "설치 순서",
+    "설정 파일은 어디에 있어?",
+    "how do I change the timeout?"
+  ]
+}

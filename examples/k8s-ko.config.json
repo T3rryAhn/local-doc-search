@@ -1,0 +1,134 @@
+{
+  "title": "쿠버네티스 문서 검색 (공개 샘플)",
+  "placeholder": "무엇을 찾나요? 예: 파드가 왜 죽었는지, 환경 변수 넣기",
+  "synonyms": [
+    [
+      "파드",
+      "pod"
+    ],
+    [
+      "디플로이먼트",
+      "deployment",
+      "배포"
+    ],
+    [
+      "컨피그맵",
+      "configmap"
+    ],
+    [
+      "시크릿",
+      "secret"
+    ],
+    [
+      "볼륨",
+      "volume"
+    ],
+    [
+      "네임스페이스",
+      "namespace"
+    ],
+    [
+      "재시작",
+      "restart"
+    ],
+    [
+      "로그",
+      "log",
+      "logs"
+    ]
+  ],
+  "benchQueries": [
+    {
+      "q": "파드가 왜 죽었는지 이유를 알아내는 방법",
+      "expect": [
+        "determine-reason-pod-failure",
+        "debug-pods",
+        "debug-running-pod"
+      ]
+    },
+    {
+      "q": "컨테이너에 환경 변수 넣는 방법",
+      "expect": [
+        "define-environment-variable-container"
+      ]
+    },
+    {
+      "q": "노드 메모리가 부족하면 파드가 쫓겨나는 기준",
+      "expect": [
+        "node-pressure-eviction"
+      ]
+    },
+    {
+      "q": "비밀번호 같은 민감한 값은 어디에 저장해?",
+      "expect": [
+        "configuration/secret",
+        "distribute-credentials-secure"
+      ]
+    },
+    {
+      "q": "배포를 이전 버전으로 되돌리기",
+      "expect": [
+        "controllers/deployment"
+      ]
+    },
+    {
+      "q": "how to limit CPU and memory for a container",
+      "expect": [
+        "manage-resources-containers",
+        "assign-memory-resource",
+        "assign-cpu-resource"
+      ]
+    },
+    {
+      "q": "특정 노드에만 파드가 뜨게 하려면",
+      "expect": [
+        "assign-pod-node",
+        "taint-and-toleration"
+      ]
+    },
+    {
+      "q": "매일 새벽에 작업을 자동으로 돌리고 싶어",
+      "expect": [
+        "cron-jobs"
+      ]
+    },
+    {
+      "q": "컨테이너가 살아있는지 주기적으로 확인",
+      "expect": [
+        "liveness-readiness-startup-probes"
+      ]
+    },
+    {
+      "q": "설정 파일을 이미지 밖에서 주입하기",
+      "expect": [
+        "configmap"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "name": "설치·구성",
+      "desc": "설치하기, 클러스터 생성, 초기 설정, 요구 사항, 환경 준비"
+    },
+    {
+      "name": "운영·관리",
+      "desc": "클러스터 운영, 업그레이드, 리소스와 노드 관리, 모니터링"
+    },
+    {
+      "name": "문제 해결",
+      "desc": "디버깅, 오류 원인 찾기, 장애 대응, 로그 확인, 문제 해결"
+    },
+    {
+      "name": "개념",
+      "desc": "구조와 동작 원리, 개념 설명, 아키텍처"
+    },
+    {
+      "name": "보안",
+      "desc": "인증, 인가, 권한, 시크릿, 보안 정책, 접근 제어"
+    },
+    {
+      "name": "따라하기",
+      "desc": "튜토리얼, 단계별 실습, 예제 따라 하기"
+    }
+  ]
+}
