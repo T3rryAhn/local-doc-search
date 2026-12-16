@@ -33,11 +33,17 @@ npm install
 node scripts/build.mjs \
   --content examples/content \
   --config examples/ldsearch.config.json \
-  --model-root <Hugging Face 모델을 받아 둔 폴더> \
-  --models e5            # e5 | gemma | e5,gemma | none
+  --model-root path/to/models \
+  --models e5 \
   --out out/example
 # out/example/index.html 을 더블클릭
 ```
+Windows PowerShell에서는 한 줄로:
+```powershell
+node scripts/build.mjs --content examples/content --config examples/ldsearch.config.json --model-root C:\path\to\models --models e5 --out out\example
+```
+- `--model-root`: Hugging Face 모델을 받아 둔 폴더
+- `--models`: `e5` | `gemma` | `e5,gemma` | `none`
 모델 폴더 구조는 Hugging Face 저장소와 같습니다(`<model-root>/Xenova/multilingual-e5-small/...`).
 
 | id | 모델 | 포털 크기(모델분) | 라이선스 |
