@@ -12,6 +12,7 @@
 - **내 파일 추가**: `.md`/`.txt`를 화면에서 추가하면 바로 키워드 검색, 모델이 켜져 있으면 브라우저에서 임베딩.
 - **검색한 부분 정확히 보기**: 결과는 문서 단위로 묶고, 누르면 문서 전체를 열되 **검색된 조각의 글자 범위만** 표시하고 그 자리로 이동. 조각은 원문 글자 위치(시작~끝)로만 저장해 본문을 두 번 담지 않음.
 - **원본 파일 링크(PDF는 쪽까지)**: PDF를 문서 폴더에 넣으면 빌드 때 쪽별 본문을 뽑아 검색하고, 결과에 「3~4쪽」, 본문 보기에 쪽 구분선과 「원본 3쪽 열기」(`원본.pdf#page=3`, 브라우저 내장 PDF 뷰어)를 붙임. Word·엑셀 등은 같은 이름의 `.md`/`.txt`를 옆에 두면 그 본문으로 검색하고 원본은 링크.
+- **예상 질문(선택, 빌드 때 LLM)**: 조각마다 「그 용어를 모르는 사람이 칠 법한 질문」을 로컬 또는 자체 서버의 LLM으로 만들어 키워드 색인과 임베딩에 같이 넣음. 포털에는 LLM이 들어가지 않음.
 - **자동 정리(LLM 없이 임베딩만)**: 빌드 때 문서를 주제별로 자동 분류(k-means, 주제 이름은 c-TF-IDF 단어 3개), 설정에 적은 **내 분류**(이름+설명)에 문서를 배정, 문서마다 **관련 문서 5개**. 화면에서 추가한 파일도 AI 검색을 켜면 같은 방식으로 분류·연결.
 
 ![쿠버네티스 한국어 문서 샘플 검색 화면](docs/screenshot-k8s-ko.png)
@@ -74,6 +75,21 @@ node scripts/build.mjs --content examples/content --config examples/ldsearch.con
 
 시험 자료는 쿠버네티스 문서 몇 개를 `node tools/make-sample-pdf.mjs <in.md> <out.pdf> ...`로 인쇄한 PDF입니다(머리글·쪽 번호 바닥글 포함, 한글은 Word·한글처럼 어절 단위 줄바꿈).
 
+## 예상 질문 (선택)
+현장 사람의 말(「서버가 멈췄는지 주기적으로 확인」)과 문서의 용어(「활성 프로브」)가 다르면 키워드도 임베딩도 놓치기 쉽습니다. 빌드할 때 LLM으로 조각마다 예상 질문 5개를 만들어 그 차이를 메웁니다.
+
+```bash
+node scripts/build.mjs --content docs --out out/portal --models e5 --model-root path/to/models \
+  --questions questions.json \
+  --qgen-model gemma4:e4b-it-q4_K_M --qgen-url http://127.0.0.1:11434
+```
+- `--questions`: 질문 캐시 파일. 조각 내용의 해시로 저장해 다시 빌드하면 바뀐 조각만 새로 만듭니다. `--qgen-model` 없이 주면 캐시에 있는 것만 붙입니다(LLM 없는 PC에서 다시 빌드할 때).
+- `--qgen-api ollama`(기본, 생각 모드 끔) 또는 `openai`(`/v1/chat/completions` 호환 서버). 키가 필요하면 환경 변수 `LDS_QGEN_KEY`.
+- `--qgen-only 경로접두어,…`: 일부 폴더만 생성.
+- 생성은 몇 조각마다 저장되므로 중간에 멈춰도 이어서 돌리면 됩니다.
+- 질문은 키워드 색인의 `qs` 필드(가중치 1.5)와 임베딩 입력(제목·소제목·질문·본문)에 들어가고, 화면에 본문처럼 보이지는 않습니다.
+- 개발 노트북(CPU)에서 gemma4 e4b q4로 조각당 약 16초입니다. 문서가 많으면 GPU가 있는 곳(자체 LLM 서버 등)에서 만들어 캐시 파일만 가져오는 편이 낫습니다.
+
 ## 설정 파일 (`--config`)
 ```json
 {
@@ -128,7 +144,7 @@ Gemma는 뜻으로 찾기(의미)가 e5보다 확실히 낫습니다. 대신 모
 
 ## 구조
 ```
-src/        임베딩(Node·브라우저 공용), 청크(글자 위치·쪽 표시), 키워드 토크나이저, 자동 정리(organize), PDF 본문 추출(pdftext, 빌드 전용), 런타임 엔트리
+src/        임베딩(Node·브라우저 공용), 청크(글자 위치·쪽 표시), 키워드 토크나이저, 자동 정리(organize), PDF 본문 추출(pdftext, 빌드 전용), 예상 질문 생성(questions, 빌드 전용), 런타임 엔트리
 scripts/    build.mjs — 문서 → 포털 폴더, fetch-sample.mjs — 공개 샘플 받기
 viewer/     index.html, app.js, style.css (포털 화면)
 tools/      bench.mjs, shot.mjs, try-organize.mjs, inspect-model.mjs, make-sample-pdf.mjs

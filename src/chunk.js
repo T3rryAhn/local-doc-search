@@ -131,3 +131,8 @@ export function pageAt(pages, at) {
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (pages[mid][0] <= at) lo = mid; else hi = mid - 1; }
   return pages[lo][1];
 }
+
+// 임베딩에 넣는 조각 글: 제목, 소제목, (있으면) 예상 질문, 본문. 빌드(Node)와 브라우저가 같은 함수를 쓴다.
+export function embedText(title, c) {
+  return [title, c.heading, c.qs?.length ? c.qs.join('\n') : null, c.text].filter(Boolean).join('\n');
+}

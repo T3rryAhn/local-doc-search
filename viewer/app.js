@@ -1,7 +1,7 @@
 // 서버 없이 file://에서 동작하는 문서 검색 화면.
 (() => {
   'use strict';
-  const { MiniSearch, tokenize, expandQuery, rrf, topK, createEmbedder, MODELS, chunkMarkdown, normalizeDoc, pageAt, ort, Tokenizer, docVectors, normalizeAt, relatedOf } = window.LDS;
+  const { MiniSearch, tokenize, expandQuery, rrf, topK, createEmbedder, MODELS, chunkMarkdown, normalizeDoc, pageAt, embedText, ort, Tokenizer, docVectors, normalizeAt, relatedOf } = window.LDS;
   const DATA = window.LDS_DATA;
   const MAN = window.LDS_MANIFEST || { models: {} };
   const params = new URLSearchParams(location.search);
@@ -155,15 +155,15 @@
   }
 
   // ---------- 키워드 색인 ----------
-  function chunkDoc(c) { return { id: c.id, title: state.docs[c.doc].title, heading: c.heading, text: c.text }; }
+  function chunkDoc(c) { return { id: c.id, title: state.docs[c.doc].title, heading: c.heading, qs: c.qs ? c.qs.join('\n') : '', text: c.text }; }
   function buildKeyword() {
     const t = performance.now();
     state.ms = new MiniSearch({
-      fields: ['title', 'heading', 'text'],
+      fields: ['title', 'heading', 'qs', 'text'],
       storeFields: [],
       tokenize,
       processTerm: (term) => term,
-      searchOptions: { boost: { title: 3, heading: 2 }, combineWith: 'OR', tokenize, processTerm: (term) => term, prefix: (term) => /^[a-z0-9_.\-]{4,}$/.test(term) },
+      searchOptions: { boost: { title: 3, heading: 2, qs: 1.5 }, combineWith: 'OR', tokenize, processTerm: (term) => term, prefix: (term) => /^[a-z0-9_.\-]{4,}$/.test(term) },
     });
     state.ms.addAll(state.chunks.map(chunkDoc));
     state.timings.keywordIndexMs = performance.now() - t;
@@ -224,7 +224,7 @@
     for (let i = state.embeddedCount; i < state.chunks.length; i++) {
       const c = state.chunks[i];
       const d = state.docs[c.doc];
-      const r = await state.embedder.embedDoc([d.title, c.heading, c.text].filter(Boolean).join('\n'), d.title);
+      const r = await state.embedder.embedDoc(embedText(d.title, c), d.title);
       grown.set(r.vector, i * state.dim);
       if ((i - state.embeddedCount) % 5 === 0) { setStatus(`추가한 문서 임베딩 중… ${i - state.embeddedCount + 1}/${todo}`); await new Promise((r) => setTimeout(r)); }
     }
@@ -445,7 +445,7 @@
       if (graded) out.quality = Object.fromEntries(Object.entries(score).map(([m, v]) => [m, `hit@1 ${v.h1}/${graded}, hit@5 ${v.h5}/${graded}`]));
       // Node(빌드)에서 만든 벡터와 브라우저에서 만든 벡터가 같은지 확인
       const c = state.chunks[0], d = state.docs[c.doc];
-      const r = await state.embedder.embedDoc([d.title, c.heading, c.text].filter(Boolean).join('\n'), d.title);
+      const r = await state.embedder.embedDoc(embedText(d.title, c), d.title);
       let dot = 0;
       for (let j = 0; j < state.dim; j++) dot += r.vector[j] * state.vectors[j];
       out.nodeVsBrowserCosine = +dot.toFixed(5);

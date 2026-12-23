@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 사용법: node scripts/build.mjs --content <문서 폴더> --out <포털 폴더> --models e5,gemma --model-root <모델 폴더> [--config 설정.json] [--title 제목]
 //         [--originals copy|none] [--originals-base <원본이 있는 곳의 URL>]
+//         [--questions <예상 질문 캐시.json> [--qgen-model <모델> --qgen-url <주소> --qgen-api ollama|openai --qgen-only 경로접두어,…]]
 // 결과 폴더는 서버 없이 index.html 더블클릭(file://)으로 연다.
 // 원본 파일: PDF는 쪽별 본문을 뽑아 검색하고, 같은 이름의 md/txt가 있으면 그 본문을 쓰고 원본(PDF·Word·엑셀 등)은 링크만 건다.
 //           원본은 포털의 files/ 아래로 복사한다(--originals none이면 복사·링크 안 함, --originals-base를 주면 복사 없이 그 주소로 링크).
@@ -12,7 +13,8 @@ import * as ort from 'onnxruntime-node';
 import { Tokenizer } from '@huggingface/tokenizers';
 import { MODELS } from '../src/models.js';
 import { createEmbedder } from '../src/embed.js';
-import { chunkMarkdown, normalizeDoc } from '../src/chunk.js';
+import { chunkMarkdown, normalizeDoc, embedText } from '../src/chunk.js';
+import { attachQuestions } from '../src/questions.js';
 import { organize } from '../src/organize.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -133,6 +135,14 @@ for (const { rel, norm, orig, url } of inputs.sort((a, b) => (a.rel < b.rel ? -1
 log(`docs=${docs.length} chunks=${chunks.length} pdf=${unpairedPdf.length} linked=${docs.filter((d) => d.src).length} paged=${docs.filter((d) => d.pg).length}${copied ? ` copied=${copied} (${(copiedBytes / 1e6).toFixed(1)}MB)` : ''}`);
 let organized = null;
 
+// 1.5) 예상 질문: 캐시에 있으면 붙이고, --qgen-model이 있으면 없는 조각만 LLM으로 만든다(키는 환경 변수 LDS_QGEN_KEY).
+if (args.questions) {
+  const gen = args['qgen-model'] ? { model: String(args['qgen-model']), url: String(args['qgen-url'] || 'http://127.0.0.1:11434'), api: String(args['qgen-api'] || 'ollama'), key: process.env.LDS_QGEN_KEY || null } : null;
+  const only = args['qgen-only'] ? String(args['qgen-only']).split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const r = await attachQuestions({ docs, chunks, cachePath: path.resolve(String(args.questions)), gen, only, log });
+  log(`questions: ${r.attached}/${chunks.length}조각에 예상 질문 붙임${gen ? ` (이번에 생성 ${r.generated}, 실패 ${r.failed})` : ''}`);
+}
+
 // 2) 모델별: 문서 벡터 미리 계산 + 모델 파일을 스크립트로 포장
 const manifest = { builtAt: new Date().toISOString(), models: {}, wasm: null };
 for (const id of modelIds) {
@@ -147,7 +157,7 @@ for (const id of modelIds) {
   let truncated = 0;
   for (const c of chunks) {
     const doc = docs[c.doc];
-    const r = await emb.embedDoc([doc.title, c.heading, c.text].filter(Boolean).join('\n'), doc.title);
+    const r = await emb.embedDoc(embedText(doc.title, c), doc.title);
     mat.set(r.vector, c.id * spec.dim);
     if (r.truncated) truncated++;
     if (c.id % 200 === 0) log(`${id} ${c.id}/${chunks.length}`);
